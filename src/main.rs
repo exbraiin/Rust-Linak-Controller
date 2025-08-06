@@ -137,8 +137,15 @@ async fn main() {
     let mut input = String::new();
 
     let args = env::args().collect::<Vec<String>>();
+    if 2 < args.len() {
+        let mac = args[1].trim();
+        let rs_target = args[2].trim().parse::<u32>();
+        let Ok(target) = rs_target else { return };
+        connect_and_move_desk_to_target(target, mac).await;
+        return;
+    }
     let mac = if 1 < args.len() {
-        &args[1].trim()
+        args[1].trim()
     } else {
         println!("No mac address provided, scanning...");
         scan_and_print_devices().await;
@@ -160,4 +167,6 @@ async fn main() {
     } else {
         println!("Expected value between 820 and 1250!");
     }
+
+    sleep(Duration::from_millis(500)).await
 }
